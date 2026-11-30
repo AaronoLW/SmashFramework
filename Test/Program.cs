@@ -1,34 +1,32 @@
 using SmashFramework;
-using SDL3;
 
-internal static class Program
+Smash.Init();
+
+Window window = new("SmashFramework example", 800, 600, WindowFlag.Resizable);
+Renderer renderer = new(window);
+
+bool running = true;
+while (running)
 {
-    public static void Main(string[] args)
+    while (Smash.PollEvent(out IEvent? e))
     {
-        Smash.Init();
-
-        Window window = new("hi", 800, 600);
-        Renderer renderer = new(window);
-
-        bool running = true;
-        while (running)
+        switch (e)
         {
-            Input.Update();
-
-            while (Smash.PollEvent(out IEvent? e))
-            {
-                switch (e)
-                {
-                    case QuitEvent:
-                        running = false;
-                        break;
-                }
-            }
-
-            renderer.Clear(Color.CornflowerBlue);
-            renderer.Present();
+            case QuitEvent:
+                running = false;
+                break;
         }
-
-        Smash.Quit();
     }
+
+    renderer.Clear(Color.CornflowerBlue);
+
+    float rectangleWidth = 100;
+    float rectangleHeight = 100;
+
+    Rectangle rectangle = new(window.Width / 2 - rectangleWidth / 2, window.Height / 2 - rectangleHeight / 2, rectangleWidth, rectangleHeight);
+    renderer.RenderFilledRectangle(rectangle, Color.Red);
+
+    renderer.Present();
 }
+
+Smash.Quit();

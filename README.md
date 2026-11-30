@@ -1,6 +1,6 @@
 # SmashFramework
 
-A very simple framework for making games/graphical applications built on top of SDL3
+A simple framework for making games/graphical applications built on top of SDL3
 
 ## Adding to your project
 The SmashFramework is available on NuGet and can be installed using:
@@ -11,7 +11,6 @@ dotnet add package SmashFramework
 ## Examples
 This example creates a basic window and renders a red rectangle in the middle of it
 ```
-using SDL3;
 using SmashFramework;
 
 Smash.Init();
@@ -22,11 +21,13 @@ Renderer renderer = new(window);
 bool running = true;
 while (running)
 {
-    while (SDL.PollEvent(out SDL.Event e))
+    while (Smash.PollEvent(out IEvent? e))
     {
-        if (e.Type == (uint)SDL.EventType.Quit)
+        switch (e)
         {
-            running = false;
+            case QuitEvent:
+                running = false;
+                break;
         }
     }
 
