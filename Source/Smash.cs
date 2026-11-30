@@ -23,6 +23,17 @@ public static class Smash
             throw new Exception($"SDL TTF couldn't initialize: {SDL.GetError()}");
     }
 
+    public static bool PollEvent(out IEvent? e)
+    {
+        bool result = SDL.PollEvent(out SDL.Event ew);
+        e = EventDispatcher.Dispatch(ew);
+
+        if (e != null)
+            Input.Event(e);
+
+        return result;
+    }
+
     public static void Quit()
     {
         SDL.Quit();

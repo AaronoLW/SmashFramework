@@ -1,3 +1,4 @@
+using System.Diagnostics.Tracing;
 using System.Numerics;
 using SDL3;
 
@@ -7,15 +8,15 @@ public static class Input
 {
     public static float MouseX { get; private set; }
     public static float MouseY { get; private set; }
-    public static Vector2 MousePosition => new Vector2(MouseX, MouseY);
+    public static Vector2 MousePosition => new(MouseX, MouseY);
 
     public static float ScrollWheelDelta { get; private set; }
 
-    private static HashSet<SDL.Keycode> _previousDownKeys = new();
-    private static HashSet<SDL.Keycode> _previousPressedKeys = new();
+    private static HashSet<Keycode> _previousDownKeys = [];
+    private static HashSet<Keycode> _previousPressedKeys = [];
 
-    private static HashSet<SDL.Keycode> _downKeys = new();
-    private static HashSet<SDL.Keycode> _pressedKeys = new();
+    private static HashSet<Keycode> _downKeys = [];
+    private static HashSet<Keycode> _pressedKeys = [];
 
     private static bool _leftMouseDown;
     private static bool _rightMouseDown;
@@ -25,70 +26,67 @@ public static class Input
     private static bool _rightMousePressed;
     private static bool _middleMousePressed;
 
-    public static void Event(SDL.Event e)
+    internal static void Event(IEvent e)
     {
         _previousDownKeys = _downKeys;
         _previousPressedKeys = _pressedKeys;
 
-        if (e.Type == (uint)SDL.EventType.KeyDown && !e.Key.Repeat)
+        switch (e)
         {
-            _downKeys.Add(e.Key.Key);
-            _pressedKeys.Add(e.Key.Key);
-        }
-        else if (e.Type == (uint)SDL.EventType.KeyUp)
-        {
-            _downKeys.Remove(e.Key.Key);
-        }
+            case KeyboardEvent keyboardEvent:
+                if (!keyboardEvent.Repeat)
+                {
+                    _downKeys.Add(keyboardEvent.Key);
+                    _pressedKeys.Add(keyboardEvent.Key);
+                }
+                else if (!keyboardEvent.Down)
+                {
+                    _downKeys.Remove(keyboardEvent.Key);
+                }
+                break;
 
-        if (e.Type == (uint)SDL.EventType.MouseButtonDown)
-        {
-            if (e.Button.Button == SDL.ButtonLeft)
-            {
-                _leftMousePressed = !_leftMouseDown;
-                _leftMouseDown = true;
-            }
+            case MouseButtonEvent mouseButtonEvent:
+                if (mouseButtonEvent.Down)
+                {
+                    if (mouseButtonEvent.Button == SDL.ButtonLeft)
+                    {
+                        _leftMousePressed = !_leftMouseDown;
+                        _leftMouseDown = true;
+                    }
 
-            if (e.Button.Button == SDL.ButtonRight)
-            {
-                _rightMousePressed = !_rightMouseDown;
-                _rightMouseDown = true;
-            }
+                    if (mouseButtonEvent.Button == SDL.ButtonRight)
+                    {
+                        _rightMousePressed = !_rightMouseDown;
+                        _rightMouseDown = true;
+                    }
 
-            if (e.Button.Button == SDL.ButtonMiddle)
-            {
-                _middleMousePressed = !_middleMouseDown;
-                _middleMouseDown = true;
-            }
-        }
+                    if (mouseButtonEvent.Button == SDL.ButtonMiddle)
+                    {
+                        _middleMousePressed = !_middleMouseDown;
+                        _middleMouseDown = true;
+                    }
+                }
+                else
+                {
+                    if (mouseButtonEvent.Button == SDL.ButtonLeft)
+                        _leftMouseDown = false;
 
-        if (e.Type == (uint)SDL.EventType.MouseButtonUp)
-        {
-            if (e.Button.Button == SDL.ButtonLeft)
-            {
-                _leftMouseDown = false;
-            }
+                    if (mouseButtonEvent.Button == SDL.ButtonRight)
+                        _rightMouseDown = false;
 
-            if (e.Button.Button == SDL.ButtonRight)
-            {
-                _rightMouseDown = false;
-            }
+                    if (mouseButtonEvent.Button == SDL.ButtonMiddle)
+                        _middleMouseDown = false;
+                }
+                break;
 
-            if (e.Button.Button == SDL.ButtonMiddle)
-            {
-                _middleMouseDown = false;
-            }
-        }
+            case MouseMotionEvent mouseMotionEvent:
+                MouseX = mouseMotionEvent.X;
+                MouseY = mouseMotionEvent.Y;
+                break;
 
-        if (e.Type == (uint)SDL.EventType.MouseMotion)
-        {
-            SDL.GetMouseState(out float x, out float y);
-            MouseX = x;
-            MouseY = y;
-        }
-
-        if (e.Type == (uint)SDL.EventType.MouseWheel)
-        {
-            ScrollWheelDelta = e.Wheel.Y;
+            case MouseWheelEvent mouseWheelEvent:
+                ScrollWheelDelta = mouseWheelEvent.IntegerY;
+                break;
         }
     }
 
@@ -101,11 +99,11 @@ public static class Input
         ScrollWheelDelta = 0;
     }
 
-    public static bool IsKeyDown(SDL.Keycode key) => _downKeys.Contains(key);
-    public static bool IsKeyPressed(SDL.Keycode key) => _pressedKeys.Contains(key);
+    public static bool IsKeyDown(Keycode key) => _downKeys.Contains(key);
+    public static bool IsKeyPressed(Keycode key) => _pressedKeys.Contains(key);
 
-    public static bool WasKeyDown(SDL.Keycode key) => _previousDownKeys.Contains(key);
-    public static bool WasKeyPressed(SDL.Keycode key) => _previousPressedKeys.Contains(key);
+    public static bool WasKeyDown(Keycode key) => _previousDownKeys.Contains(key);
+    public static bool WasKeyPressed(Keycode key) => _previousPressedKeys.Contains(key);
 
     public static bool IsLeftMouseDown() => _leftMouseDown;
     public static bool IsRightMouseDown() => _rightMouseDown;

@@ -103,6 +103,10 @@ public static class AssetManager
         return LoadTexture(identifier, fs, renderer);
     }
 
+
+    /// <summary>
+    /// Loads a Texture2D from a stream
+    /// </summary>
     public static Texture2D LoadTexture(string identifier, Stream stream, Renderer renderer)
     {
         SDL.IOStreamOwner sdlStream = SDL.IOFromStream(stream);
