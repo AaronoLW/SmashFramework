@@ -165,7 +165,7 @@ public static class EventDispatcher
                 EventType.DropBegin or
                 EventType.DropComplete or
                 EventType.DropPosition:
-                return null;
+                return new DropEvent(e);
 
             // ---------- Clipboard ----------
             case EventType.ClipboardUpdate:
