@@ -15,6 +15,14 @@ while (running)
             case QuitEvent:
                 running = false;
                 break;
+
+            case DropEvent dropEvent:
+                if (dropEvent.Data != null)
+                {
+                    Console.WriteLine(dropEvent.Data);
+                    Console.WriteLine(dropEvent.Source);
+                }
+                break;
         }
     }
 
