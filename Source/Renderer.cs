@@ -26,7 +26,7 @@ public class Renderer : IDisposable
 
     public Renderer(Window window)
     {
-        Handle = SDL.CreateRenderer(window.Handle, "vulkan,opengl");
+        Handle = SDL.CreateRenderer(window.Handle, "vulkan,opengl,direct3d11,direct3d12,software");
         _textEngine = new(this);
     }
 
