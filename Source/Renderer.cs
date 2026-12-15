@@ -50,30 +50,21 @@ public class Renderer : IDisposable
         SDL.RenderClear(Handle);
     }
 
+    #region Texture Rendering
+
     /// <summary>
     ///Renders a Texture to the screen
     /// </summary>
     public void RenderTexture(Texture2D texture, Vector2 position, Color color, float scale = 1)
     {
-        SDL.FRect dstRect = new SDL.FRect
-        {
-            X = position.X,
-            Y = position.Y,
-            W = texture.Width * scale,
-            H = texture.Height * scale
-        };
+        Rectangle dstRect = new(
+            position.X,
+            position.Y,
+            texture.Width * scale,
+            texture.Height * scale
+        );
 
-        if (texture._modulatedColor.R != color.R ||
-            texture._modulatedColor.G != color.G ||
-            texture._modulatedColor.B != color.B ||
-            texture._modulatedColor.A != color.A)
-        {
-            SDL.SetTextureColorMod(texture.Handle, color.R, color.G, color.B);
-            SDL.SetTextureAlphaMod(texture.Handle, color.A);
-            texture._modulatedColor = color;
-        }
-
-        SDL.RenderTexture(Handle, texture.Handle, texture._sourceRectangle, dstRect);
+        RenderTexture(texture, dstRect, color);
     }
 
     /// <summary>
@@ -81,26 +72,85 @@ public class Renderer : IDisposable
     /// </summary>
     public void RenderTexture(Texture2D texture, float x, float y, Color color, float scale = 1)
     {
-        SDL.FRect dstRect = new SDL.FRect
-        {
-            X = x,
-            Y = y,
-            W = texture.Width * scale,
-            H = texture.Height * scale
-        };
+        Rectangle dstRect = new(
+            x,
+            y,
+            texture.Width * scale,
+            texture.Height * scale
+        );
 
-        if (texture._modulatedColor.R != color.R ||
-            texture._modulatedColor.G != color.G ||
-            texture._modulatedColor.B != color.B ||
-            texture._modulatedColor.A != color.A)
-        {
-            SDL.SetTextureColorMod(texture.Handle, color.R, color.G, color.B);
-            SDL.SetTextureAlphaMod(texture.Handle, color.A);
-            texture._modulatedColor = color;
-        }
-
-        SDL.RenderTexture(Handle, texture.Handle, texture._sourceRectangle, dstRect);
+        RenderTexture(texture, dstRect, color);
     }
+
+    /// <summary>
+    ///Renders a Texture to the screen
+    /// </summary>
+    public void RenderTexture(Texture2D texture, Vector2 position, Vector2 size, Color color)
+    {
+        Rectangle dstRect = new(
+            position.X,
+            position.Y,
+            size.X,
+            size.Y
+        );
+
+        RenderTexture(texture, dstRect, color);
+    }
+
+    /// <summary>
+    ///Renders a Texture to the screen
+    /// </summary>
+    public void RenderTexture(Texture2D texture, Vector2 position, float width, float height, Color color)
+    {
+        Rectangle dstRect = new(
+            position.X,
+            position.Y,
+            width,
+            height
+        );
+
+        RenderTexture(texture, dstRect, color);
+    }
+
+    /// <summary>
+    ///Renders a Texture to the screen
+    /// </summary>
+    public void RenderTexture(Texture2D texture, float x, float y, Vector2 size, Color color)
+    {
+        Rectangle dstRect = new(
+            x,
+            y,
+            size.X,
+            size.Y
+        );
+
+        RenderTexture(texture, dstRect, color);
+    }
+
+    /// <summary>
+    ///Renders a Texture to the screen
+    /// </summary>
+    public void RenderTexture(Texture2D texture, float x, float y, float width, float height, Color color)
+    {
+        Rectangle dstRect = new(
+            x,
+            y,
+            width,
+            height
+        );
+
+        RenderTexture(texture, dstRect, color);
+    }
+
+    /// <summary>
+    ///Renders a Texture to the screen
+    /// </summary>
+    public void RenderTexture(Texture2D texture, Rectangle destinationRect, Color color)
+    {
+        texture.SetModulatedColorIfNeeded(color);
+        SDL.RenderTexture(Handle, texture.Handle, texture._sourceRectangle, destinationRect.ToSDLFRect());
+    }
+
 
     /// <summary>
     ///Renders a Texture to the screen but with rotation
@@ -115,18 +165,11 @@ public class Renderer : IDisposable
             H = texture.Height * scale
         };
 
-        if (texture._modulatedColor.R != color.R ||
-            texture._modulatedColor.G != color.G ||
-            texture._modulatedColor.B != color.B ||
-            texture._modulatedColor.A != color.A)
-        {
-            SDL.SetTextureColorMod(texture.Handle, color.R, color.G, color.B);
-            SDL.SetTextureAlphaMod(texture.Handle, color.A);
-            texture._modulatedColor = color;
-        }
-
+        texture.SetModulatedColorIfNeeded(color);
         SDL.RenderTextureRotated(Handle, texture.Handle, texture._sourceRectangle, rect, angle, IntPtr.Zero, SDL.FlipMode.None);
     }
+
+    #endregion
 
     /// <summary>
     /// Renders a line between two points

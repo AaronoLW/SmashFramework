@@ -5,8 +5,8 @@ namespace SmashFramework;
 
 public class Texture2D : IDisposable, IAsset
 {
-    public float Width { get; private set; }
-    public float Height { get; private set; }
+    public readonly float Width;
+    public readonly float Height;
     public Vector2 Size => new(Width, Height);
 
     public readonly nint Handle;
@@ -19,10 +19,22 @@ public class Texture2D : IDisposable, IAsset
     public Texture2D(nint textureHandle)
     {
         Handle = textureHandle;
-        SDL.GetTextureSize(Handle, out float width, out float height);
-        Width = width;
-        Height = height;
-        _sourceRectangle = new SDL.FRect { X = 0, Y = 0, W = width, H = height };
+        SDL.GetTextureSize(Handle, out Width, out Height);
+        _sourceRectangle = new SDL.FRect { X = 0, Y = 0, W = Width, H = Height };
+    }
+
+    public Texture2D(string filePath, Renderer renderer)
+    : this(new FileStream(filePath, FileMode.Open), renderer) { }
+
+    public Texture2D(Stream stream, Renderer renderer)
+    {
+        var io = SDL.IOFromStream(stream);
+
+        Handle = Image.LoadTextureIO(renderer.Handle, io.Handle, true);
+        SDL.GetTextureSize(Handle, out Width, out Height);
+        _sourceRectangle = new SDL.FRect { X = 0, Y = 0, W = Width, H = Height };
+
+        stream.Dispose();
     }
 
     internal Texture2D(nint textureHandle, Rectangle sourceRectangle)
@@ -31,6 +43,19 @@ public class Texture2D : IDisposable, IAsset
         Width = sourceRectangle.Width;
         Height = sourceRectangle.Height;
         _sourceRectangle = sourceRectangle.ToSDLFRect();
+    }
+
+    internal void SetModulatedColorIfNeeded(Color color)
+    {
+        if (_modulatedColor.R != color.R ||
+            _modulatedColor.G != color.G ||
+            _modulatedColor.B != color.B ||
+            _modulatedColor.A != color.A)
+        {
+            SDL.SetTextureColorMod(Handle, color.R, color.G, color.B);
+            SDL.SetTextureAlphaMod(Handle, color.A);
+            _modulatedColor = color;
+        }
     }
 
     public void Dispose()

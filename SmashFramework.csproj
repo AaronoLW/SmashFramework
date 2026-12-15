@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <IsAotCompatible>true</IsAotCompatible>
-    
+
     <DebugSymbols>false</DebugSymbols>
     <DebugType>none</DebugType>
   </PropertyGroup>
@@ -14,7 +14,7 @@
   <PropertyGroup>
     <PackageId>SmashFramework</PackageId>
     <Authors>AaronoLW</Authors>
-    <Version>3.0.5</Version>
+    <Version>3.0.6</Version>
     <Copyright>Copyright 2026 AaronoLW</Copyright>
     <PackageProjectUrl>https://github.com/AaronoLW/SmashFramework</PackageProjectUrl>
     <RepositoryUrl>https://github.com/AaronoLW/SmashFramework.git</RepositoryUrl>
@@ -25,16 +25,17 @@
   </PropertyGroup>
 
   <ItemGroup>
-	  <PackageReference Include="SDL3-CS" Version="3.4.20"/>
-			
+	  <PackageReference Include="KatziShared" Version="1.0.0" />
+	  <PackageReference Include="SDL3-CS" Version="3.4.20" />
+
 	  <PackageReference Include="SDL3-CS.Linux" Version="3.4.20" />
 	  <PackageReference Include="SDL3-CS.Linux.Image" Version="3.4.8.1" />
 	  <PackageReference Include="SDL3-CS.Linux.TTF" Version="3.2.2.15" />
-			
+
 	  <PackageReference Include="SDL3-CS.Windows" Version="3.4.20" />
 	  <PackageReference Include="SDL3-CS.Windows.Image" Version="3.4.8.1" />
 	  <PackageReference Include="SDL3-CS.Windows.TTF" Version="3.2.2.15" />
-			
+
 	  <PackageReference Include="SDL3-CS.MacOS" Version="3.4.20" />
 	  <PackageReference Include="SDL3-CS.MacOS.Image" Version="3.4.8.1" />
 	  <PackageReference Include="SDL3-CS.MacOS.TTF" Version="3.2.2.15" />
@@ -48,5 +49,5 @@
   <ItemGroup>
     <Compile Remove="Test/**" />
   </ItemGroup>
-  
+
 </Project>
