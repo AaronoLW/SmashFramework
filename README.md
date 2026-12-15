@@ -21,14 +21,11 @@ Renderer renderer = new(window);
 bool running = true;
 while (running)
 {
+    Smash.Update();
     while (Smash.PollEvent(out IEvent? e))
     {
-        switch (e)
-        {
-            case QuitEvent:
-                running = false;
-                break;
-        }
+        if (e.Type == EventType.Quit)
+            running = false;
     }
 
     renderer.Clear(Color.CornflowerBlue);
