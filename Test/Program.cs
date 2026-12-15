@@ -8,6 +8,7 @@ Renderer renderer = new(window);
 bool running = true;
 while (running)
 {
+    Smash.Update();
     while (Smash.PollEvent(out IEvent? e))
     {
         switch (e)

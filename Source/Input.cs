@@ -12,11 +12,8 @@ public static class Input
 
     public static float ScrollWheelDelta { get; private set; }
 
-    private static HashSet<Keycode> _previousDownKeys = [];
-    private static HashSet<Keycode> _previousPressedKeys = [];
-
-    private static HashSet<Keycode> _downKeys = [];
-    private static HashSet<Keycode> _pressedKeys = [];
+    private static readonly HashSet<Keycode> _downKeys = [];
+    private static readonly HashSet<Keycode> _pressedKeys = [];
 
     private static bool _leftMouseDown;
     private static bool _rightMouseDown;
@@ -28,21 +25,15 @@ public static class Input
 
     internal static void Event(IEvent e)
     {
-        _previousDownKeys = _downKeys;
-        _previousPressedKeys = _pressedKeys;
-
         switch (e)
         {
             case KeyboardEvent keyboardEvent:
-                if (!keyboardEvent.Repeat)
-                {
+                _pressedKeys.Add(keyboardEvent.Key);
+
+                if (keyboardEvent.Down)
                     _downKeys.Add(keyboardEvent.Key);
-                    _pressedKeys.Add(keyboardEvent.Key);
-                }
-                else if (!keyboardEvent.Down)
-                {
+                else
                     _downKeys.Remove(keyboardEvent.Key);
-                }
                 break;
 
             case MouseButtonEvent mouseButtonEvent:
@@ -90,20 +81,14 @@ public static class Input
         }
     }
 
-    public static void Update()
+    internal static void Update()
     {
         _pressedKeys.Clear();
-        _leftMousePressed = false;
-        _rightMousePressed = false;
-        _middleMousePressed = false;
         ScrollWheelDelta = 0;
     }
 
     public static bool IsKeyDown(Keycode key) => _downKeys.Contains(key);
     public static bool IsKeyPressed(Keycode key) => _pressedKeys.Contains(key);
-
-    public static bool WasKeyDown(Keycode key) => _previousDownKeys.Contains(key);
-    public static bool WasKeyPressed(Keycode key) => _previousPressedKeys.Contains(key);
 
     public static bool IsLeftMouseDown() => _leftMouseDown;
     public static bool IsRightMouseDown() => _rightMouseDown;
