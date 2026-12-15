@@ -24,6 +24,11 @@ while (running)
                     Console.WriteLine(dropEvent.Source);
                 }
                 break;
+
+            case WindowEvent windowEvent:
+                if (windowEvent.Type == EventType.WindowResized)
+                    Console.WriteLine("JKDwjkad");
+                break;
         }
     }
 

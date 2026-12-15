@@ -28,7 +28,8 @@ public static class Input
         switch (e)
         {
             case KeyboardEvent keyboardEvent:
-                _pressedKeys.Add(keyboardEvent.Key);
+                if (keyboardEvent.Down)
+                    _pressedKeys.Add(keyboardEvent.Key);
 
                 if (keyboardEvent.Down)
                     _downKeys.Add(keyboardEvent.Key);
