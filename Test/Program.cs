@@ -34,6 +34,11 @@ while (running)
 
     renderer.Clear(Color.CornflowerBlue);
 
+    if (Input.IsMiddleMousePressed())
+    {
+        Console.WriteLine("jkdjkwa");
+    }
+
     float rectangleWidth = 100;
     float rectangleHeight = 100;
 

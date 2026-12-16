@@ -86,6 +86,10 @@ public static class Input
     {
         _pressedKeys.Clear();
         ScrollWheelDelta = 0;
+
+        _leftMousePressed = false;
+        _rightMousePressed = false;
+        _middleMousePressed = false;
     }
 
     public static bool IsKeyDown(Keycode key) => _downKeys.Contains(key);
