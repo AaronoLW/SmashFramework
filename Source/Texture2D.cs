@@ -29,27 +29,14 @@ public class Texture2D : IDisposable, IAsset
 
     public Texture2D(Stream stream, Renderer renderer)
     {
-        byte[] bytes;
-        using (var ms = new MemoryStream())
+        using (stream)
+        using (var io = SDL.IOFromStream(stream))
         {
-            stream.CopyTo(ms);
-            bytes = ms.ToArray();
-        }
-
-        var pin = GCHandle.Alloc(bytes, GCHandleType.Pinned);
-        try
-        {
-            var io = SDL.IOFromConstMem(pin.AddrOfPinnedObject(), (nuint)bytes.Length);
-            Handle = Image.LoadTextureIO(renderer.Handle, io, true);
-        }
-        finally
-        {
-            pin.Free();
+            Handle = Image.LoadTextureIO(renderer.Handle, io.Handle, false);
         }
 
         SDL.GetTextureSize(Handle, out Width, out Height);
         _sourceRectangle = new SDL.FRect { X = 0, Y = 0, W = Width, H = Height };
-        stream.Dispose();
     }
 
     internal Texture2D(nint textureHandle, Rectangle sourceRectangle)
