@@ -15,6 +15,18 @@ public class Texture2D : IDisposable, IAsset
     internal readonly SDL.FRect _sourceRectangle;
     public Rectangle SourceRectangle => new(_sourceRectangle);
 
+    public BlendMode BlendMode
+    {
+        get { SDL.GetTextureBlendMode(Handle, out SDL.BlendMode blendMode); return (BlendMode)blendMode; }
+        set => SDL.SetTextureBlendMode(Handle, (SDL.BlendMode)value);
+    }
+
+    public ScaleMode ScaleMode
+    {
+        get { SDL.GetTextureScaleMode(Handle, out SDL.ScaleMode scaleMode); return (ScaleMode)scaleMode; }
+        set => SDL.SetTextureScaleMode(Handle, (SDL.ScaleMode)value);
+    }
+
     internal Color _modulatedColor;
 
     public Texture2D(nint textureHandle)
