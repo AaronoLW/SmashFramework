@@ -151,7 +151,7 @@ public static class AssetManager
 
     public static Font LoadFont(string identifier, Stream stream, Renderer renderer)
     {
-        Font font = new(stream, renderer._textEngine);
+        Font font = new(stream, renderer);
 
         _aliases.Add(identifier, LoadedAssets.Count);
         LoadedAssets.Add(font);

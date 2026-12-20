@@ -1,9 +1,11 @@
 using SmashFramework;
 
-Smash.Init();
+Smash.Init(Addons.Text);
 
 Window window = new("SmashFramework example", 800, 600, WindowFlag.Resizable);
 Renderer renderer = new(window);
+
+Font font = new(new FileStream("JetBrainsMonoNerdFont-Italic.ttf", FileMode.Open), renderer);
 
 bool running = true;
 while (running)
@@ -26,8 +28,6 @@ while (running)
                 break;
 
             case WindowEvent windowEvent:
-                if (windowEvent.Type == EventType.WindowResized)
-                    Console.WriteLine("JKDwjkad");
                 break;
         }
     }
@@ -36,7 +36,7 @@ while (running)
 
     if (Input.IsMiddleMousePressed())
     {
-        Console.WriteLine("jkdjkwa");
+        //Console.WriteLine("jkdjkwa");
     }
 
     float rectangleWidth = 100;
@@ -44,6 +44,8 @@ while (running)
 
     Rectangle rectangle = new(window.Width / 2 - rectangleWidth / 2, window.Height / 2 - rectangleHeight / 2, rectangleWidth, rectangleHeight);
     renderer.RenderFilledRectangle(rectangle, Color.Red);
+
+    renderer.RenderString(font, "hoii", new());
 
     renderer.Present();
 }

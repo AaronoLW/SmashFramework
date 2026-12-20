@@ -5,49 +5,54 @@ namespace SmashFramework;
 
 public class Font : IDisposable, IAsset
 {
-    private readonly Dictionary<float, FontSize> _fontSizes = [];
+    public const int BASE_POINT_SIZE = 100;
 
-    private readonly SDL.IOStreamOwner _stream;
-    private readonly TextEngine _textEngine;
+    private readonly Dictionary<string, nint> _preRendered = [];
 
-    internal Font(Stream stream, TextEngine textEngine)
+    private readonly Renderer _renderer;
+    internal readonly nint Handle;
+
+    public Font(Stream stream, Renderer renderer)
     {
-        _stream = SDL.IOFromStream(stream);
-        _textEngine = textEngine;
+        _renderer = renderer;
+
+        using (stream)
+        {
+            var io = SDL.IOFromStream(stream);
+            Handle = TTF.OpenFontIO(io.Handle, true, BASE_POINT_SIZE);
+        }
     }
 
-    internal FontSize GetOrCreateFontSize(float pointSize)
+    public Font(string filePath, Renderer renderer)
     {
-        if (_fontSizes.TryGetValue(pointSize, out FontSize? alreadyExistingFontSize))
+        _renderer = renderer;
+
+        Handle = TTF.OpenFont(filePath, BASE_POINT_SIZE);
+    }
+
+    internal nint GetOrCreateText(Renderer renderer, string text)
+    {
+        if (_preRendered.TryGetValue(text, out nint alreadyExistingFontSize))
         {
             return alreadyExistingFontSize;
         }
 
-        _fontSizes.Add(pointSize, new(_stream.Handle, pointSize));
-        return _fontSizes[pointSize];
+        nint surface = TTF.RenderTextBlended(Handle, text, 0, new SDL.Color { R = 255, G = 255, B = 255, A = 255 });
+        nint texture = SDL.CreateTextureFromSurface(renderer.Handle, surface);
+
+        _preRendered.Add(text, texture);
+        return _preRendered[text];
     }
 
-    public Vector2 MeasureString(string text, float pointSize)
+    public Vector2 MeasureString(string text, float scale)
     {
-        FontSize fontSize = GetOrCreateFontSize(pointSize);
-        return fontSize.MeasureString(text, _textEngine);
-    }
-
-    public void DeleteSizeIfExists(float pointSize)
-    {
-        if (_fontSizes.ContainsKey(pointSize))
-        {
-            _fontSizes[pointSize].Dispose();
-            _fontSizes.Remove(pointSize);
-        }
+        nint texture = GetOrCreateText(_renderer, text);
+        SDL.GetTextureSize(texture, out float width, out float height);
+        return new(width * scale, height * scale);
     }
 
     public void Dispose()
     {
-        foreach (FontSize fontSize in _fontSizes.Values)
-            fontSize.Dispose();
-
-        _fontSizes.Clear();
-        _stream.Dispose();
+        TTF.CloseFont(Handle);
     }
 }
