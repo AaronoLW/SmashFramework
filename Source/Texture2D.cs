@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
 using SDL3;
 
 namespace SmashFramework;
@@ -28,12 +29,26 @@ public class Texture2D : IDisposable, IAsset
 
     public Texture2D(Stream stream, Renderer renderer)
     {
-        var io = SDL.IOFromStream(stream);
+        byte[] bytes;
+        using (var ms = new MemoryStream())
+        {
+            stream.CopyTo(ms);
+            bytes = ms.ToArray();
+        }
 
-        Handle = Image.LoadTextureIO(renderer.Handle, io.Handle, true);
+        var pin = GCHandle.Alloc(bytes, GCHandleType.Pinned);
+        try
+        {
+            var io = SDL.IOFromConstMem(pin.AddrOfPinnedObject(), (nuint)bytes.Length);
+            Handle = Image.LoadTextureIO(renderer.Handle, io, true);
+        }
+        finally
+        {
+            pin.Free();
+        }
+
         SDL.GetTextureSize(Handle, out Width, out Height);
         _sourceRectangle = new SDL.FRect { X = 0, Y = 0, W = Width, H = Height };
-
         stream.Dispose();
     }
 
