@@ -1,6 +1,14 @@
 namespace SmashFramework;
 
-public enum Addons
+public enum Subsystem
 {
     Text,
+    Audio,
+    Video,
+    Gamepad,
+    Camera,
+    Events,
+    Haptic,
+    Joystick,
+    Sensor
 }

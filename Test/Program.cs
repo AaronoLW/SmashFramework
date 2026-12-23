@@ -1,6 +1,6 @@
 using SmashFramework;
 
-Smash.Init(Addons.Text);
+Smash.Init(Subsystem.Text);
 
 Window window = new("SmashFramework example", 800, 600, WindowFlag.Resizable);
 Renderer renderer = new(window);

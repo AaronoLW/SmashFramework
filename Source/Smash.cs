@@ -14,16 +14,28 @@ public static class Smash
     /// </summary>
     public static ulong PerformanceFrequency => SDL.GetPerformanceFrequency();
 
-    public static void Init(params Addons[] addons)
+    public static void Init(params Subsystem[] Subsystems)
     {
-        if (!SDL.Init(SDL.InitFlags.Video))
-            throw new Exception($"SDL couldn't initialize: {SDL.GetError()}");
+        List<SDL.InitFlags> initFlags = [];
 
-        if (addons.Contains(Addons.Text))
+        foreach (Subsystem Subsystem in Subsystems)
         {
-            if (!TTF.Init())
-                throw new Exception($"SDL TTF couldn't initialize: {SDL.GetError()}");
+            if (Subsystem == Subsystem.Text)
+            {
+                if (!TTF.Init())
+                    throw new Exception($"SDL TTF couldn't initialize: {SDL.GetError()}");
+
+                continue;
+            }
+
+            initFlags.Add(SubsystemToInitFlag(Subsystem));
         }
+
+        if (initFlags.Count == 0)
+            return;
+
+        if (!SDL.Init(initFlags.Aggregate((a, b) => a | b)))
+            throw new Exception($"SDL couldn't initialize: {SDL.GetError()}");
     }
 
     /// <summary>
@@ -70,5 +82,21 @@ public static class Smash
         {
             TTF.Quit();
         }
+    }
+
+    private static SDL.InitFlags SubsystemToInitFlag(Subsystem Subsystem)
+    {
+        return Subsystem switch
+        {
+            Subsystem.Audio => SDL.InitFlags.Audio,
+            Subsystem.Camera => SDL.InitFlags.Camera,
+            Subsystem.Events => SDL.InitFlags.Events,
+            Subsystem.Gamepad => SDL.InitFlags.Gamepad,
+            Subsystem.Haptic => SDL.InitFlags.Haptic,
+            Subsystem.Joystick => SDL.InitFlags.Joystick,
+            Subsystem.Sensor => SDL.InitFlags.Sensor,
+            Subsystem.Video => SDL.InitFlags.Video,
+            _ => 0!
+        };
     }
 }
