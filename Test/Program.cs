@@ -1,3 +1,4 @@
+using SDL3;
 using SmashFramework;
 
 Smash.Init(Subsystem.Text);

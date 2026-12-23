@@ -17,25 +17,32 @@ public static class Smash
     public static void Init(params Subsystem[] Subsystems)
     {
         List<SDL.InitFlags> initFlags = [];
+        bool initTTF = false;
 
         foreach (Subsystem Subsystem in Subsystems)
         {
             if (Subsystem == Subsystem.Text)
             {
-                if (!TTF.Init())
-                    throw new Exception($"SDL TTF couldn't initialize: {SDL.GetError()}");
-
+                initTTF = true;
                 continue;
             }
 
             initFlags.Add(SubsystemToInitFlag(Subsystem));
         }
 
-        if (initFlags.Count == 0)
-            return;
+        SDL.InitFlags flags = 0;
 
-        if (!SDL.Init(initFlags.Aggregate((a, b) => a | b)))
+        if (initFlags.Count > 0)
+            flags = initFlags.Aggregate((a, b) => a | b);
+
+        if (!SDL.Init(flags))
             throw new Exception($"SDL couldn't initialize: {SDL.GetError()}");
+
+        if (initTTF)
+        {
+            if (!TTF.Init())
+                throw new Exception($"SDL TTF couldn't initialize: {SDL.GetError()}");
+        }
     }
 
     /// <summary>
