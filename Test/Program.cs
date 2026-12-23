@@ -45,7 +45,7 @@ while (running)
     Rectangle rectangle = new(window.Width / 2 - rectangleWidth / 2, window.Height / 2 - rectangleHeight / 2, rectangleWidth, rectangleHeight);
     renderer.RenderFilledRectangle(rectangle, Color.Red);
 
-    renderer.RenderString(font, "hoii", new());
+    renderer.RenderString(font, "hoii", new(), Color.Red);
 
     renderer.Present();
 }

@@ -5,7 +5,7 @@ namespace SmashFramework;
 
 public class Font : IDisposable, IAsset
 {
-    public const int BASE_POINT_SIZE = 100;
+    public const int BASE_POINT_SIZE = 30;
 
     private readonly Dictionary<string, nint> _preRendered = [];
 
@@ -44,7 +44,7 @@ public class Font : IDisposable, IAsset
         return _preRendered[text];
     }
 
-    public Vector2 MeasureString(string text, float scale)
+    public Vector2 MeasureString(string text, float scale = 1)
     {
         nint texture = GetOrCreateText(_renderer, text);
         SDL.GetTextureSize(texture, out float width, out float height);

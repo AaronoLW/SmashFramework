@@ -233,11 +233,15 @@ public class Renderer : IDisposable
     /// <summary>
     /// Renders a string to the screen at the specified position
     /// </summary>
-    public void RenderString(Font font, string text, Vector2 position, float scale = 1)
+    public void RenderString(Font font, string text, Vector2 position, Color color, float scale = 1)
     {
         nint texture = font.GetOrCreateText(this, text);
 
         SDL.GetTextureSize(texture, out float width, out float height);
+
+        SDL.SetTextureColorMod(texture, color.R, color.G, color.B);
+        SDL.SetTextureAlphaMod(texture, color.A);
+
         SDL.RenderTexture(Handle, texture, new(), new SDL.FRect { X = position.X, Y = position.Y, W = width * scale, H = height * scale });
     }
 
