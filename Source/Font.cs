@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using SDL3;
 
 namespace SmashFramework;
@@ -14,11 +15,7 @@ public class Font : IDisposable, IAsset
     public float PointSize
     {
         get => _pointSize;
-        set
-        {
-            if (TTF.SetFontSize(Handle, value))
-                _pointSize = value;
-        }
+        set => SetFontSize(value);
     }
 
     public Font(Stream stream, Renderer renderer, float pointSize)
@@ -60,6 +57,25 @@ public class Font : IDisposable, IAsset
         nint texture = GetOrCreateText(_renderer, text);
         SDL.GetTextureSize(texture, out float width, out float height);
         return new(width * scale, height * scale);
+    }
+
+    private bool SetFontSize(float pointSize)
+    {
+        if (_pointSize == pointSize)
+            return false;
+
+        if (TTF.SetFontSize(Handle, pointSize))
+        {
+            _pointSize = pointSize;
+            foreach (nint texture in _preRendered.Values)
+            {
+                SDL.DestroyTexture(texture);
+            }
+            _preRendered.Clear();
+            return true;
+        }
+
+        return false;
     }
 
     public void Dispose()
