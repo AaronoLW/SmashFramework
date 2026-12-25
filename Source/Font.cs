@@ -48,6 +48,8 @@ public class Font : IDisposable, IAsset
         nint surface = TTF.RenderTextBlended(Handle, text, 0, new SDL.Color { R = 255, G = 255, B = 255, A = 255 });
         nint texture = SDL.CreateTextureFromSurface(renderer.Handle, surface);
 
+        SDL.DestroySurface(surface);
+
         _preRendered.Add(text, texture);
         return _preRendered[text];
     }
