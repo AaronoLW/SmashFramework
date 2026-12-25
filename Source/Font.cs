@@ -5,29 +5,31 @@ namespace SmashFramework;
 
 public class Font : IDisposable, IAsset
 {
-    public const int BASE_POINT_SIZE = 30;
-
     private readonly Dictionary<string, nint> _preRendered = [];
 
     private readonly Renderer _renderer;
     internal readonly nint Handle;
 
-    public Font(Stream stream, Renderer renderer)
+    public readonly float PointSize;
+
+    public Font(Stream stream, Renderer renderer, float pointSize)
     {
         _renderer = renderer;
+        PointSize = pointSize;
 
         using (stream)
         {
             var io = SDL.IOFromStream(stream);
-            Handle = TTF.OpenFontIO(io.Handle, true, BASE_POINT_SIZE);
+            Handle = TTF.OpenFontIO(io.Handle, true, pointSize);
         }
     }
 
-    public Font(string filePath, Renderer renderer)
+    public Font(string filePath, Renderer renderer, float pointSize)
     {
         _renderer = renderer;
+        PointSize = pointSize;
 
-        Handle = TTF.OpenFont(filePath, BASE_POINT_SIZE);
+        Handle = TTF.OpenFont(filePath, pointSize);
     }
 
     internal nint GetOrCreateText(Renderer renderer, string text)
