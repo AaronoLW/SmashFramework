@@ -140,18 +140,18 @@ public static class AssetManager
         return texture;
     }
 
-    public static Font LoadFont(string identifier, string fontPath, Renderer renderer)
+    public static Font LoadFont(string identifier, string fontPath, Renderer renderer, float pointSize)
     {
         if (!File.Exists(fontPath))
             throw new FileNotFoundException($"Font at {fontPath} doesn't exist");
 
         FileStream fs = File.OpenRead(fontPath);
-        return LoadFont(identifier, fs, renderer);
+        return LoadFont(identifier, fs, renderer, pointSize);
     }
 
-    public static Font LoadFont(string identifier, Stream stream, Renderer renderer)
+    public static Font LoadFont(string identifier, Stream stream, Renderer renderer, float pointSize)
     {
-        Font font = new(stream, renderer);
+        Font font = new(stream, renderer, pointSize);
 
         _aliases.Add(identifier, LoadedAssets.Count);
         LoadedAssets.Add(font);
