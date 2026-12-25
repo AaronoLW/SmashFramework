@@ -10,7 +10,16 @@ public class Font : IDisposable, IAsset
     private readonly Renderer _renderer;
     internal readonly nint Handle;
 
-    public readonly float PointSize;
+    private float _pointSize;
+    public float PointSize
+    {
+        get => _pointSize;
+        set
+        {
+            if (TTF.SetFontSize(Handle, value))
+                _pointSize = value;
+        }
+    }
 
     public Font(Stream stream, Renderer renderer, float pointSize)
     {
