@@ -6,7 +6,7 @@ Smash.Init(Subsystem.Text);
 Window window = new("SmashFramework example", 800, 600, WindowFlag.Resizable);
 Renderer renderer = new(window);
 
-Font font = new(new FileStream("JetBrainsMonoNerdFont-Italic.ttf", FileMode.Open), renderer);
+Font font = new(new FileStream("JetBrainsMonoNerdFont-Italic.ttf", FileMode.Open), renderer, 60);
 
 bool running = true;
 while (running)
@@ -29,6 +29,11 @@ while (running)
                 break;
 
             case WindowEvent windowEvent:
+                if (windowEvent.Type == EventType.WindowResized)
+                {
+                    font.PointSize = (windowEvent.Data1 / 1920.0f) * 100;
+                    Console.WriteLine(font.PointSize);
+                }
                 break;
         }
     }
